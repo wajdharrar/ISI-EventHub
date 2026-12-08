@@ -1,0 +1,177 @@
+type User {
+    id : ID !
+    fullName : String !
+    email : String !
+    isExternalParticipant : Boolean !
+    university : String !
+    affiliation : String !
+    password : String !
+    role : Role !
+}
+
+type EventRequest {
+    id : ID !
+    title : String !
+    description : String !
+    eventType : EventType !
+    proposedStart : String !
+    proposedEnd : String !
+    location : String !
+    capacity : Int !
+    status : RequestStatus !
+    rejectionReason : String
+    createdAt : String !
+    reviewedAt : String
+    user : User !
+}
+
+type Event {
+    id : ID !
+    eventRequest : EventRequest !
+    isPublished : Boolean !
+    posts : [UniversityPost]
+    registrations : [Registration]
+    invites : [InvitationEmail]
+}
+
+type UniversityPost {
+    id : ID !
+    prompt : String
+    content : String
+    publishedAt : String
+    isPublished : Boolean
+}
+
+type Registration {
+    id : ID !
+    registeredAt : String !
+    checkedIn : Boolean !
+    status : RegistrationStatus !
+    user : User !
+    event : Event !
+}
+
+type InvitationEmail {
+    id:ID !
+    recipientEmail : String !
+    recipientName : String !
+    subject : String !
+    body : String !
+    sentAt : String !
+    isSent : Boolean !
+    event : Event !
+}
+
+type ChannelPost {
+    channel: String!
+    content: String!
+}
+
+type GeneratedPostsPayload {
+    posts: [ChannelPost!]!
+    retrievedSources: [String!]!
+}
+
+enum EventType {
+    WORKSHOP
+    JPO
+    HACKATHON
+}
+
+enum RequestStatus {
+    PENDING
+    APPROVED
+    REJECTED
+}
+
+enum RegistrationStatus {
+    REGISTERED
+    CANCELLED
+    ATTENDED
+}
+
+enum Role {
+    PARTICIPANT
+    ORGANIZER
+    ADMIN
+}
+
+input CreateUserInput {
+    fullName: String!
+    email: String!
+    isExternalParticipant: Boolean!
+    university: String!
+    affiliation: String!
+    password: String!
+    role: Role!
+}
+
+input UpdateUserInput {
+    fullName: String!
+    email: String!
+    isExternalParticipant: Boolean!
+    university: String!
+    affiliation: String!
+    password: String!
+    role: Role!
+}
+
+input LoginUserInput {
+    email: String!
+    password: String!
+}
+
+type LoginUserResponse {
+    user: User!
+    authenticated: Boolean!
+    message: String!
+}
+
+input SubmitEventRequestInput {
+    title: String!
+    description: String!
+    eventType: EventType!
+    proposedStart: String!
+    proposedEnd: String!
+    location: String!
+    capacity: Int!
+    createdAt: String
+}
+
+input CreateUniversityPostInput {
+    eventId: ID!
+    prompt: String!
+    content: String!
+    isPublished: Boolean
+}
+
+input GeneratePostInput {
+    eventId: ID!
+    channels: [String!]!
+    persona: String
+    lang: String
+    directives: String
+    tags: [String!]
+}
+
+type Query {
+    users: [User!]!
+    user(id: ID!): User
+    eventRequests(status: RequestStatus): [EventRequest!]!
+    events(eventType: EventType): [Event!]!
+    event(id: ID!): Event
+    approvedEvents : [Event!]!
+}
+
+type Mutation {
+    loginUser(input: LoginUserInput!): LoginUserResponse!
+    createUser(input: CreateUserInput!): User!
+    updateUser(id: ID!, input: UpdateUserInput!): User!
+    deleteUser(id: ID!): Boolean!
+
+    submitEventRequest(organizerId: ID!, input: SubmitEventRequestInput!): EventRequest!
+    reviewEventRequest(requestId: ID!, approved: Boolean!, rejectionReason: String): EventRequest!
+    registerForEvent(userId: ID!, eventId: ID!): Registration!
+    createUniversityPost(input: CreateUniversityPostInput!): UniversityPost!
+    generateEventPosts(input: GeneratePostInput!): GeneratedPostsPayload!
+}
